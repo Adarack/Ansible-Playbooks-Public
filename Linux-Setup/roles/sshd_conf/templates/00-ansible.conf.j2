@@ -1,0 +1,4 @@
+# {{ ansible_managed }}
+# Loaded before other drop-ins (sshd uses the first value it reads), so these
+# settings override e.g. cloud-init's 50-cloud-init.conf.
+PasswordAuthentication {{ 'yes' if sshd_conf_password_authentication | bool else 'no' }}

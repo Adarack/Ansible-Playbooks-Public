@@ -7,6 +7,25 @@
     group: root
     mode: "644"
 
+- name: Ensure sshd drop-in directory exists
+  become: true
+  ansible.builtin.file:
+    path: "{{ sshd_conf_dropin_file | dirname }}"
+    state: directory
+    owner: root
+    group: root
+    mode: "755"
+
+- name: Enforce sshd settings via first-loaded drop-in
+  become: true
+  ansible.builtin.template:
+    src: 00-ansible.conf.j2
+    dest: "{{ sshd_conf_dropin_file }}"
+    owner: root
+    group: root
+    mode: "644"
+    validate: /usr/sbin/sshd -t -f %s
+
 - name: Restart service ssh, in all cases
   ansible.builtin.service:
     name: ssh

@@ -1,0 +1,8 @@
+---
+# Allow SSH password logins. Enforced via a drop-in that sorts first in
+# /etc/ssh/sshd_config.d/, because sshd keeps the first value it reads and
+# cloud-init's 50-cloud-init.conf sets "PasswordAuthentication yes".
+sshd_conf_password_authentication: false
+
+# Drop-in file name; must sort before other *.conf files to take precedence.
+sshd_conf_dropin_file: /etc/ssh/sshd_config.d/00-ansible.conf
