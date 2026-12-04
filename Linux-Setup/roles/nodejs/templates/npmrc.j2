@@ -1,0 +1,11 @@
+# NPM Configuration - User-specific global package directory
+# This allows installing global npm packages without sudo
+
+# Global package installation directory
+prefix={{ nodejs_npm_global_path }}
+
+# Cache directory (optional, keeps cache in user space)
+cache={{ nodejs_npm_global_path }}/.npm-cache
+
+# Avoid sudo warnings
+unsafe-perm=true

@@ -1,0 +1,35 @@
+---
+# Node.js role default variables
+# These can be overridden in group_vars/all.yml
+
+# Node.js version to install (LTS is recommended)
+nodejs_version: "lts"  # Options: "lts", "current", or specific version like "20.x"
+
+# NPM global package installation directory (per-user, no sudo required)
+nodejs_npm_global_path: "~/.npm-global"
+
+# Path to add to user's PATH for global npm packages
+nodejs_npm_bin_path: "{{ nodejs_npm_global_path }}/bin"
+
+# Configure npm to use the global path (prevents sudo requirement)
+nodejs_configure_npm_prefix: true
+
+# Users to configure npm for (defaults to ansible_user and common user accounts)
+# Override in group_vars/all.yml to specify different users
+nodejs_users:
+  - "{{ ansible_user }}"
+  - "pi"
+  - "jason"
+
+# Distribution-specific package names
+nodejs_debian_packages:
+  - nodejs
+  - npm
+
+nodejs_redhat_packages:
+  - nodejs
+  - npm
+
+nodejs_arch_packages:
+  - nodejs
+  - npm

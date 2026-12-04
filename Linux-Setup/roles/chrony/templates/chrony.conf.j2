@@ -1,0 +1,74 @@
+# Chrony NTP Client Configuration
+# Managed by Ansible - DO NOT EDIT MANUALLY
+# Role: chrony
+
+# Include configuration files found in /etc/chrony/conf.d (if directory exists)
+{% if ansible_facts.os_family == "Debian" %}
+confdir /etc/chrony/conf.d
+{% endif %}
+
+# NTP Servers
+# Configured from group_vars/all.yml
+{% for ntp_server in chrony_ntp_servers %}
+{% if ntp_server.type | default('server') == 'server' %}
+server {{ ntp_server.server }} {{ ntp_server.options | default('iburst') }}
+{% elif ntp_server.type == 'pool' %}
+pool {{ ntp_server.server }} {{ ntp_server.options | default('iburst maxsources 4') }}
+{% endif %}
+{% endfor %}
+
+# Use time sources from DHCP (if available)
+{% if ansible_facts.os_family == "Debian" %}
+sourcedir /run/chrony-dhcp
+sourcedir /etc/chrony/sources.d
+{% endif %}
+
+# Key file for NTP authentication
+{% if ansible_facts.os_family == "Debian" %}
+keyfile /etc/chrony/chrony.keys
+{% else %}
+keyfile /etc/chrony.keys
+{% endif %}
+
+# Drift file - stores rate information
+driftfile {{ chrony_driftfile }}
+
+# Save NTS keys and cookies
+{% if ansible_facts.os_family == "Debian" %}
+ntsdumpdir /var/lib/chrony
+{% endif %}
+
+# Log configuration
+# Uncomment to enable detailed logging
+#log tracking measurements statistics
+
+# Log files location
+logdir {{ chrony_logdir }}
+
+# Stop bad estimates from upsetting machine clock
+maxupdateskew {{ chrony_maxupdateskew }}
+
+# Enable kernel synchronization of the real-time clock
+{% if chrony_rtcsync | bool %}
+rtcsync
+{% endif %}
+
+# Step the system clock instead of slewing it if the adjustment is larger than
+# the threshold, but only in the first few clock updates
+makestep {{ chrony_makestep_threshold }} {{ chrony_makestep_limit }}
+
+# Get TAI-UTC offset and leap seconds from the system tz database
+{% if ansible_facts.os_family == "Debian" %}
+leapsectz right/UTC
+{% endif %}
+
+# Allow NTP client access from local network (uncomment if needed)
+# allow 192.168.0.0/16
+# allow 10.0.0.0/8
+
+# Serve time even if not synchronized to a time source
+# local stratum 10
+
+# Additional configuration
+# Add any custom configuration below
+{{ chrony_extra_config | default('') }}

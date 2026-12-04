@@ -1,0 +1,35 @@
+---
+# Chrony NTP Client Configuration
+# Variables are centralized in group_vars/all.yml
+# These are fallback defaults only
+
+# Package name (auto-detected by platform)
+chrony_package_name: "chrony"
+
+# Service name (auto-detected by platform)
+chrony_service_name: "chrony"
+
+# Config file path
+chrony_config_path: "/etc/chrony/chrony.conf"
+
+# Config directory (may vary by distribution)
+chrony_config_dir: "/etc/chrony"
+
+# Whether to disable systemd-timesyncd (conflicts with chrony)
+chrony_disable_timesyncd: true
+
+# NTP servers (use centralized config from group_vars/all.yml)
+# Fallback defaults if not defined
+chrony_ntp_servers:
+  - server: "time.nist.gov"
+    options: "iburst maxsources 8"
+  - server: "pool.ntp.org"
+    options: "iburst maxsources 4"
+
+# Chrony configuration options
+chrony_driftfile: "/var/lib/chrony/chrony.drift"
+chrony_logdir: "/var/log/chrony"
+chrony_maxupdateskew: 100.0
+chrony_rtcsync: true
+chrony_makestep_threshold: 1
+chrony_makestep_limit: 3

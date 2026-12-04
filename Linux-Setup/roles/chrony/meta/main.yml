@@ -1,0 +1,31 @@
+---
+galaxy_info:
+  author: your_name
+  description: Chrony NTP client configuration for accurate time synchronization
+  license: MIT
+  min_ansible_version: "2.10"
+  platforms:
+    - name: Debian
+      versions:
+        - bullseye
+        - bookworm
+    - name: Ubuntu
+      versions:
+        - focal
+        - jammy
+        - noble
+    - name: EL
+      versions:
+        - "8"
+        - "9"
+    - name: Fedora
+      versions:
+        - "35"
+        - "36"
+        - "37"
+        - "38"
+    - name: ArchLinux
+      versions:
+        - all
+
+dependencies: []

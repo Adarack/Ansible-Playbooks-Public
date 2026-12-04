@@ -1,0 +1,103 @@
+---
+# =============================================================================
+# NPM Configuration - Enable global package installation without sudo
+# =============================================================================
+
+# This configuration allows users to install npm packages globally without
+# requiring sudo by setting up a user-specific global package directory
+
+- name: Create npm global directory for each user
+  become: true
+  ansible.builtin.file:
+    path: "{{ nodejs_npm_global_path }}"
+    state: directory
+    owner: "{{ item }}"
+    group: "{{ item }}"
+    mode: '0755'
+  loop: "{{ nodejs_users }}"
+  when: item in ansible_facts.getent_passwd.keys() | default([])
+  failed_when: false
+
+- name: Configure npm to use user-specific global directory
+  become: true
+  become_user: "{{ item }}"
+  ansible.builtin.command: npm config set prefix "{{ nodejs_npm_global_path }}"
+  loop: "{{ nodejs_users }}"
+  when: item in ansible_facts.getent_passwd.keys() | default([])
+  changed_when: true
+  failed_when: false
+
+- name: Get user home directories
+  ansible.builtin.getent:
+    database: passwd
+    key: "{{ item }}"
+  loop: "{{ nodejs_users }}"
+  register: nodejs_user_info
+  failed_when: false
+
+- name: Add npm global bin directory to PATH in .bashrc
+  become: true
+  become_user: "{{ item.item }}"
+  ansible.builtin.lineinfile:
+    path: "{{ item.ansible_facts.getent_passwd[item.item][4] }}/.bashrc"
+    line: 'export PATH="{{ nodejs_npm_global_path }}/bin:$PATH"'
+    regexp: '^export PATH=.*npm-global.*'
+    create: true
+    mode: '0644'
+  loop: "{{ nodejs_user_info.results }}"
+  when:
+    - not item.failed | default(false)
+    - item.ansible_facts is defined
+    - item.ansible_facts.getent_passwd is defined
+    - item.item in item.ansible_facts.getent_passwd.keys()
+
+- name: Check if .zshrc exists for each user
+  become: true
+  ansible.builtin.stat:
+    path: "{{ item.ansible_facts.getent_passwd[item.item][4] }}/.zshrc"
+  loop: "{{ nodejs_user_info.results }}"
+  register: nodejs_zshrc_stat
+  when:
+    - not item.failed | default(false)
+    - item.ansible_facts is defined
+    - item.ansible_facts.getent_passwd is defined
+    - item.item in item.ansible_facts.getent_passwd.keys()
+
+- name: Add npm global bin directory to PATH in .zshrc (if zsh is installed)
+  become: true
+  become_user: "{{ item.item.item }}"
+  ansible.builtin.lineinfile:
+    path: "{{ item.item.ansible_facts.getent_passwd[item.item.item][4] }}/.zshrc"
+    line: 'export PATH="{{ nodejs_npm_global_path }}/bin:$PATH"'
+    regexp: '^export PATH=.*npm-global.*'
+    create: false
+    mode: '0644'
+  loop: "{{ nodejs_zshrc_stat.results }}"
+  when:
+    - not item.skipped | default(false)
+    - item.stat is defined
+    - item.stat.exists
+  failed_when: false
+
+- name: Create npm configuration template
+  ansible.builtin.template:
+    src: npmrc.j2
+    dest: "{{ item.ansible_facts.getent_passwd[item.item][4] }}/.npmrc"
+    owner: "{{ item.item }}"
+    group: "{{ item.item }}"
+    mode: '0644'
+  loop: "{{ nodejs_user_info.results }}"
+  become: true
+  when:
+    - not item.failed | default(false)
+    - item.ansible_facts is defined
+    - item.ansible_facts.getent_passwd is defined
+    - item.item in item.ansible_facts.getent_passwd.keys()
+
+- name: Display npm configuration instructions
+  ansible.builtin.debug:
+    msg:
+      - "NPM has been configured for sudo-free global package installation"
+      - "Global packages will be installed to: {{ nodejs_npm_global_path }}"
+      - "Users may need to reload their shell or run: source ~/.bashrc"
+      - "Test with: npm install -g <package-name> (no sudo required)"

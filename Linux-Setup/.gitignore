@@ -81,6 +81,11 @@ roles/*/
 !roles/node_exporter/
 !roles/rpi_reporter/
 !roles/monitoring_server/
+!roles/nodejs/
+!roles/chrony/
+# These templates are fully variable-driven (no hostnames/secrets)
+!roles/nodejs/templates/npmrc.j2
+!roles/chrony/templates/chrony.conf.j2
 
 # Exception: Keep example files
 !*.example

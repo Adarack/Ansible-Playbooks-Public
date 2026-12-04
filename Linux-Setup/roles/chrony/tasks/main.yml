@@ -1,0 +1,119 @@
+---
+# Chrony NTP Client Installation and Configuration
+
+- name: Display chrony installation information
+  ansible.builtin.debug:
+    msg:
+      - "Installing Chrony NTP client on {{ ansible_facts.hostname }}"
+      - "OS Family: {{ ansible_facts.os_family }}"
+      - "Architecture: {{ ansible_facts.architecture }}"
+
+# Debian/Ubuntu specific configuration
+- name: Set chrony variables for Debian/Ubuntu
+  ansible.builtin.set_fact:
+    chrony_package_name: "chrony"
+    chrony_service_name: "chrony"
+    chrony_config_path: "/etc/chrony/chrony.conf"
+    chrony_config_dir: "/etc/chrony"
+  when: ansible_facts.os_family == "Debian"
+
+# RHEL/CentOS/Fedora specific configuration
+- name: Set chrony variables for RHEL/CentOS/Fedora
+  ansible.builtin.set_fact:
+    chrony_package_name: "chrony"
+    chrony_service_name: "chronyd"
+    chrony_config_path: "/etc/chrony.conf"
+    chrony_config_dir: "/etc/chrony"
+  when: ansible_facts.os_family == "RedHat"
+
+# Arch Linux specific configuration
+- name: Set chrony variables for Arch Linux
+  ansible.builtin.set_fact:
+    chrony_package_name: "chrony"
+    chrony_service_name: "chronyd"
+    chrony_config_path: "/etc/chrony.conf"
+    chrony_config_dir: "/etc/chrony"
+  when: ansible_facts.os_family == "Archlinux"
+
+# Stop and disable systemd-timesyncd (conflicts with chrony)
+- name: Stop systemd-timesyncd service
+  ansible.builtin.systemd_service:
+    name: systemd-timesyncd
+    state: stopped
+    enabled: false
+  become: true
+  when: chrony_disable_timesyncd | bool
+  failed_when: false  # Don't fail if service doesn't exist
+
+# Install chrony package
+- name: Install chrony on Debian/Ubuntu
+  ansible.builtin.apt:
+    name: "{{ chrony_package_name }}"
+    state: present
+    update_cache: true
+  become: true
+  when: ansible_facts.os_family == "Debian"
+
+- name: Install chrony on RHEL/CentOS/Fedora
+  ansible.builtin.package:
+    name: "{{ chrony_package_name }}"
+    state: present
+  become: true
+  when: ansible_facts.os_family == "RedHat"
+
+- name: Install chrony on Arch Linux
+  community.general.pacman:
+    name: "{{ chrony_package_name }}"
+    state: present
+  become: true
+  when: ansible_facts.os_family == "Archlinux"
+
+# Create config directory if needed
+- name: Create chrony config directory
+  ansible.builtin.file:
+    path: "{{ chrony_config_dir }}"
+    state: directory
+    owner: root
+    group: root
+    mode: "0755"
+  become: true
+
+# Deploy chrony configuration
+- name: Deploy chrony configuration file
+  ansible.builtin.template:
+    src: chrony.conf.j2
+    dest: "{{ chrony_config_path }}"
+    owner: root
+    group: root
+    mode: "0644"
+    backup: true
+  become: true
+  notify: Restart chrony
+
+# Enable and start chrony service
+- name: Enable and start chrony service
+  ansible.builtin.systemd_service:
+    name: "{{ chrony_service_name }}"
+    state: started
+    enabled: true
+    daemon_reload: true
+  become: true
+
+# Wait for chrony to sync
+- name: Wait for chrony to synchronize time
+  ansible.builtin.command: chronyc waitsync 30 0.1
+  register: chrony_sync
+  changed_when: false
+  failed_when: false
+  become: true
+
+- name: Display chrony synchronization status
+  ansible.builtin.debug:
+    msg:
+      - "Chrony installation complete"
+      - "Service: {{ chrony_service_name }}"
+      - "Config: {{ chrony_config_path }}"
+      - "Sync status: {{ 'Synchronized' if chrony_sync.rc == 0 else 'Synchronizing...' }}"
+      - ""
+      - "Check status: chronyc tracking"
+      - "Check sources: chronyc sources -v"

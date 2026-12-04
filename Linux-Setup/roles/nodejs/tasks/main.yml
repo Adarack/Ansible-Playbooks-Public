@@ -1,0 +1,78 @@
+---
+# =============================================================================
+# Node.js Installation and Configuration
+# Supports: Debian, Ubuntu, RHEL, CentOS, Fedora, Arch Linux
+# Multi-architecture: x86_64, aarch64, armv7l
+# =============================================================================
+
+# -----------------------------------------------------------------------------
+# Debian/Ubuntu Installation
+# -----------------------------------------------------------------------------
+- name: Install Node.js and npm (Debian/Ubuntu)
+  become: true
+  ansible.builtin.apt:
+    name: "{{ nodejs_debian_packages }}"
+    state: present
+    update_cache: true
+  when: ansible_facts.os_family == "Debian"
+
+# -----------------------------------------------------------------------------
+# Red Hat/CentOS/Fedora Installation
+# -----------------------------------------------------------------------------
+- name: Enable NodeJS module stream (RHEL/CentOS 8+)
+  become: true
+  ansible.builtin.command: dnf module enable nodejs:{{ nodejs_version }} -y
+  when:
+    - ansible_facts.os_family == "RedHat"
+    - ansible_facts.distribution_major_version | int >= 8
+    - nodejs_version != "lts" and nodejs_version != "current"
+  changed_when: false
+  failed_when: false
+
+- name: Install Node.js and npm (RHEL/CentOS/Fedora)
+  become: true
+  ansible.builtin.package:
+    name: "{{ nodejs_redhat_packages }}"
+    state: present
+  when: ansible_facts.os_family == "RedHat"
+
+# -----------------------------------------------------------------------------
+# Arch Linux Installation
+# -----------------------------------------------------------------------------
+- name: Install Node.js and npm (Arch Linux)
+  become: true
+  community.general.pacman:
+    name: "{{ nodejs_arch_packages }}"
+    state: present
+    update_cache: true
+  when: ansible_facts.os_family == "Archlinux"
+
+# -----------------------------------------------------------------------------
+# Verify Installation
+# -----------------------------------------------------------------------------
+- name: Verify Node.js installation
+  ansible.builtin.command: node --version
+  register: nodejs_version_check
+  changed_when: false
+  failed_when: nodejs_version_check.rc != 0
+
+- name: Display installed Node.js version
+  ansible.builtin.debug:
+    msg: "Node.js {{ nodejs_version_check.stdout }} installed successfully"
+
+- name: Verify npm installation
+  ansible.builtin.command: npm --version
+  register: nodejs_npm_version_check
+  changed_when: false
+  failed_when: nodejs_npm_version_check.rc != 0
+
+- name: Display installed npm version
+  ansible.builtin.debug:
+    msg: "npm {{ nodejs_npm_version_check.stdout }} installed successfully"
+
+# -----------------------------------------------------------------------------
+# Configure npm to not require sudo for global packages
+# -----------------------------------------------------------------------------
+- name: Include npm configuration tasks
+  ansible.builtin.include_tasks: npm_config.yml
+  when: nodejs_configure_npm_prefix | default(true)
