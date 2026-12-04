@@ -1,0 +1,23 @@
+[Unit]
+Description=Prometheus Node Exporter
+Documentation=https://github.com/prometheus/node_exporter
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=simple
+User={{ node_exporter_userid }}
+Group={{ node_exporter_groupid }}
+ExecStart={{ node_exporter_exec_command }} {{ node_exporter_cli_args | default('') }}
+Restart=on-failure
+RestartSec=5s
+
+# Security hardening
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+ReadWritePaths={{ node_exporter_textfile_dir | default('/var/lib/node_exporter') }}
+
+[Install]
+WantedBy=multi-user.target

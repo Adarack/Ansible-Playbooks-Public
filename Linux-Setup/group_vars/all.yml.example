@@ -69,6 +69,12 @@ mqtt_config:
   interval_minutes: 5
   update_check_hours: 4
 
+# systemd-timesyncd NTP servers (timezone role, hosts without chrony)
+timezone_ntp_servers:
+  - "192.168.1.1"             # Your local NTP server / router
+timezone_fallback_ntp_servers:
+  - "time.cloudflare.com"
+
 # Chrony NTP Configuration
 # Note: Disable timezone role when using chrony (they conflict)
 chrony_ntp_servers:

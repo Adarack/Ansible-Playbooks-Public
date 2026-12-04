@@ -1,0 +1,7 @@
+---
+# NTP servers written to /etc/systemd/timesyncd.conf (hosts using systemd-timesyncd).
+# Override in group_vars/all.yml with your local NTP server(s).
+timezone_ntp_servers:
+  - "pool.ntp.org"
+timezone_fallback_ntp_servers:
+  - "time.cloudflare.com"

@@ -1,0 +1,27 @@
+[Unit]
+Description=Prometheus Raspberry Pi Exporter
+Documentation=https://github.com/lukasmalkmus/rpi_exporter
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=simple
+User={{ rpi_exporter_userid }}
+Group={{ rpi_exporter_groupid }}
+{% if rpi_exporter_video_group_access %}
+SupplementaryGroups=video
+{% endif %}
+ExecStart={{ rpi_exporter_exec_command }} --web.listen-address=:{{ rpi_exporter_port }}{{ rpi_exporter_cli_args | default('') }}
+Restart=on-failure
+RestartSec=5s
+TimeoutStopSec=20s
+SendSIGKILL=no
+
+# Security hardening
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target

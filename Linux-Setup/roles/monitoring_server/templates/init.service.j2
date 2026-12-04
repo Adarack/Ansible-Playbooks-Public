@@ -1,0 +1,31 @@
+[Unit]
+Description=Prometheus Monitoring Server
+Documentation=https://prometheus.io/docs/
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=simple
+User={{ monitoring_server_userid }}
+Group={{ monitoring_server_groupid }}
+ExecStart={{ paths.bin_dir }}/prometheus \
+  --config.file={{ paths.config_dir }}/prometheus/prometheus.yml \
+  --storage.tsdb.path={{ paths.data_dir }}/prometheus \
+  --storage.tsdb.retention.time={{ services.data_retention }} \
+  --web.console.templates={{ paths.config_dir }}/prometheus/consoles \
+  --web.console.libraries={{ paths.config_dir }}/prometheus/console_libraries \
+  --web.listen-address=0.0.0.0:9090
+
+Restart=on-failure
+RestartSec=5s
+TimeoutStopSec=20s
+
+# Security hardening
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+ReadWritePaths={{ paths.data_dir }}/prometheus
+
+[Install]
+WantedBy=multi-user.target

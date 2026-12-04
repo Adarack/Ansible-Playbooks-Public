@@ -66,9 +66,10 @@ test_*
 local_*
 debug_*
 
-# Template files that may contain sensitive hostnames
-roles/*/templates/*.j2
-!roles/*/templates/*.j2.example
+# Role templates are tracked: keep them variable-driven and put site-specific
+# values (IPs, hostnames, credentials) in group_vars/all.yml, never in a .j2.
+# Unused local-only template (sanitized copy kept as 020_daemon.j2.example):
+roles/rpi_reporter/templates/020_daemon.j2
 
 # Ansible Galaxy dependencies
 roles/*/
@@ -83,9 +84,6 @@ roles/*/
 !roles/monitoring_server/
 !roles/nodejs/
 !roles/chrony/
-# These templates are fully variable-driven (no hostnames/secrets)
-!roles/nodejs/templates/npmrc.j2
-!roles/chrony/templates/chrony.conf.j2
 
 # Exception: Keep example files
 !*.example

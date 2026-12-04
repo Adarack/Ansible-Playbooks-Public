@@ -1,0 +1,66 @@
+# Prometheus Configuration
+# Auto-generated from Ansible inventory
+
+global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
+  scrape_timeout: 10s
+  external_labels:
+    monitor: 'homelab'
+    prometheus_server: '{{ inventory_hostname }}'
+
+# Alertmanager configuration
+alerting:
+  alertmanagers:
+    - static_configs:
+        - targets:
+          # - alertmanager:9093
+
+# Load rules once and periodically evaluate them according to the global 'evaluation_interval'.
+rule_files:
+  # - "first_rules.yml"
+  # - "second_rules.yml"
+
+# Scrape configurations
+scrape_configs:
+  # =========================================================================
+  # Prometheus self-monitoring
+  # =========================================================================
+  - job_name: 'prometheus'
+    static_configs:
+      - targets: ['localhost:9090']
+
+  # =========================================================================
+  # Node Exporter - System metrics from all Linux hosts
+  # =========================================================================
+  - job_name: 'node'
+    static_configs:
+      - targets:
+{%- for host in groups['all'] %}
+{%- if hostvars[host].role_enabled.node_exporter | default(false) %}
+        - '{{ host }}:{{ hostvars[host].node_exporter_port | default(9100) }}'  # {{ hostvars[host].inventory_hostname_short | default(host) }}
+{%- endif %}
+{%- endfor %}
+
+  # =========================================================================
+  # Raspberry Pi Exporter - Hardware metrics from Raspberry Pi hosts
+  # =========================================================================
+  - job_name: 'raspberry_pi'
+    static_configs:
+      - targets:
+{%- for host in groups['raspberry_pi'] | default([]) %}
+{%- if hostvars[host].role_enabled.rpi_exporter | default(false) %}
+        - '{{ host }}:{{ hostvars[host].rpi_exporter_port | default(9243) }}'  # {{ hostvars[host].inventory_hostname_short | default(host) }}
+{%- endif %}
+{%- endfor %}
+
+  # =========================================================================
+  # Grafana - Monitoring server metrics
+  # =========================================================================
+  - job_name: 'grafana'
+    static_configs:
+      - targets:
+{%- for host in groups['monitoring_servers'] | default([]) %}
+        - '{{ host }}:3000'  # {{ hostvars[host].inventory_hostname_short | default(host) }}
+{%- endfor %}
+
