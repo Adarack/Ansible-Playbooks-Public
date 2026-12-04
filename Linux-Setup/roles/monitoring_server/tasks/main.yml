@@ -48,9 +48,10 @@
 
 - name: Install prometheus
   ansible.builtin.unarchive:
+    # Line breaks are only inside {{ }}, so folding can't inject a space into the URL
     src: >-
-      {{ repositories.prometheus.base_url }}/v{{ software_versions.prometheus }}/
-      prometheus-{{ software_versions.prometheus }}.{{ monitoring_server_prometheus_arch }}.tar.gz
+      {{ repositories.prometheus.base_url ~ '/v' ~ software_versions.prometheus
+         ~ '/prometheus-' ~ software_versions.prometheus ~ '.' ~ monitoring_server_prometheus_arch ~ '.tar.gz' }}
     dest: /tmp/
     remote_src: true
 

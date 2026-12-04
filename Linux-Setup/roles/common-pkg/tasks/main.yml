@@ -10,6 +10,7 @@
   become: true
   ansible.builtin.apt:
     pkg:
+      - acl  # setfacl: required for Ansible become_user to unprivileged users
       - git
       - apt-transport-https
       - ca-certificates
@@ -46,6 +47,7 @@
   become: true
   ansible.builtin.package:
     name:
+      - acl  # setfacl: required for Ansible become_user to unprivileged users
       - git
       - ca-certificates
       - curl
@@ -79,6 +81,7 @@
   become: true
   community.general.pacman:
     name:
+      - acl  # setfacl: required for Ansible become_user to unprivileged users
       - git
       - ca-certificates
       - curl

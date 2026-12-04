@@ -47,9 +47,10 @@
 
 - name: Install RPi Exporter
   ansible.builtin.unarchive:
+    # Line breaks are only inside {{ }}, so folding can't inject a space into the URL
     src: >-
-      {{ repositories.rpi_exporter.base_url }}/v{{ software_versions.rpi_exporter }}/
-      rpi_exporter-{{ software_versions.rpi_exporter }}.{{ rpi_exporter_arch }}.tar.gz
+      {{ repositories.rpi_exporter.base_url ~ '/v' ~ software_versions.rpi_exporter
+         ~ '/rpi_exporter-' ~ software_versions.rpi_exporter ~ '.' ~ rpi_exporter_arch ~ '.tar.gz' }}
     dest: /tmp/
     remote_src: true
   when: not (rpi_exporter_skip | default(false))
