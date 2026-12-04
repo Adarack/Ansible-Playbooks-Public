@@ -6,9 +6,6 @@
     system_update_reboot_allowed: >-
       {{ system_update_reboot_if_required
          and (group_names | intersect(system_update_reboot_excluded_groups) | length == 0) }}
-    system_update_k3s_api_host: >-
-      {{ groups[system_update_k3s_control_group] | default([])
-         | difference([inventory_hostname]) | first | default(inventory_hostname) }}
 
 - name: Notify if reboot is required but not automatic
   ansible.builtin.debug:

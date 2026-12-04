@@ -47,3 +47,7 @@ system_update_k3s_group: k3s
 system_update_k3s_control_group: control
 system_update_k3s_node_name: "{{ ansible_facts['nodename'] | lower }}"
 system_update_k3s_drain_timeout: 300
+# Node that runs kubectl drain/uncordon: another control node, so the API stays up
+system_update_k3s_api_host: >-
+  {{ groups[system_update_k3s_control_group] | default([])
+     | difference([inventory_hostname]) | first | default(inventory_hostname) }}
