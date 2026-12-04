@@ -34,6 +34,7 @@ users_list:
 # Role enablement flags - control which roles are executed
 role_enabled:
   common_pkg: true           # System updates and essential packages
+  nodejs: true               # Node.js and npm with sudo-free global package installation
   docker: true               # Docker and Docker Compose installation
   timezone: true             # NTP and timezone configuration (systemd-timesyncd)
   chrony: false              # Chrony NTP client (alternative to timezone role, more accurate)
@@ -96,6 +97,16 @@ chrony_rtcsync: true                # Enable RTC sync (hardware clock)
 chrony_makestep_threshold: 1        # Step clock if off by > 1 second
 chrony_makestep_limit: 3            # Only in first 3 updates
 
+# Node.js Configuration
+# Configure npm for sudo-free global package installation
+nodejs_version: "lts"                          # Options: "lts", "current", or specific like "20.x"
+nodejs_npm_global_path: "~/.npm-global"        # User-specific global package directory
+nodejs_configure_npm_prefix: true              # Enable sudo-free npm configuration
+nodejs_users:                                  # Users to configure npm for
+  - "{{ ansible_user }}"
+  - "pi"
+  - "jason"
+
 # Uctronics OLED Display Configuration (Raspberry Pi SKU RM0004)
 uctronics_repo_url: "https://github.com/Adarack/SKU_RM0004_Fork.git"
 uctronics_repo_version: "main"
@@ -147,7 +158,7 @@ services:
   enable_on_boot: true
 
 # Architecture mapping for multi-platform binary downloads
-# Maps ansible_architecture to platform-specific binary naming conventions
+# Maps ansible_facts.architecture to platform-specific binary naming conventions
 architecture_mapping:
   "x86_64":
     node_exporter: "linux-amd64"

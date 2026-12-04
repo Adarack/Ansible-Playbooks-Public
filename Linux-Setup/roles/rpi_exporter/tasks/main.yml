@@ -1,23 +1,23 @@
 ---
 - name: Set architecture-specific binary name
   ansible.builtin.set_fact:
-    rpi_exporter_arch: "{{ architecture_mapping[ansible_architecture].rpi_exporter | default(repositories.rpi_exporter.architecture) }}"
+    rpi_exporter_arch: "{{ architecture_mapping[ansible_facts.architecture].rpi_exporter | default(repositories.rpi_exporter.architecture) }}"
   when:
     - architecture_mapping is defined
-    - ansible_architecture in architecture_mapping
-    - architecture_mapping[ansible_architecture].rpi_exporter != "NOT_AVAILABLE"
+    - ansible_facts.architecture in architecture_mapping
+    - architecture_mapping[ansible_facts.architecture].rpi_exporter != "NOT_AVAILABLE"
 
 - name: Check if RPi Exporter is available for this architecture
   ansible.builtin.set_fact:
     rpi_exporter_skip: true
   when:
     - architecture_mapping is defined
-    - ansible_architecture in architecture_mapping
-    - architecture_mapping[ansible_architecture].rpi_exporter == "NOT_AVAILABLE"
+    - ansible_facts.architecture in architecture_mapping
+    - architecture_mapping[ansible_facts.architecture].rpi_exporter == "NOT_AVAILABLE"
 
 - name: Display RPi Exporter skip message for x86_64
   ansible.builtin.debug:
-    msg: "Skipping RPi Exporter installation - not available for {{ ansible_architecture }} architecture (ARM only)"
+    msg: "Skipping RPi Exporter installation - not available for {{ ansible_facts.architecture }} architecture (ARM only)"
   when: rpi_exporter_skip | default(false)
 
 - name: Build CLI arguments

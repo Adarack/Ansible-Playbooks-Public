@@ -6,14 +6,20 @@
     - name: Display system information
       ansible.builtin.debug:
         msg:
-          - "System: {{ ansible_system }} {{ ansible_distribution }} {{ ansible_distribution_version }}"
-          - "Architecture: {{ ansible_architecture }}"
-          - "OS Family: {{ ansible_os_family }}"
-          - "Hardware: {{ ansible_product_name | default('Unknown') }}"
+          - "System: {{ ansible_facts.system }} {{ ansible_facts.distribution }} {{ ansible_facts.distribution_version }}"
+          - "Architecture: {{ ansible_facts.architecture }}"
+          - "OS Family: {{ ansible_facts.os_family }}"
+          - "Hardware: {{ ansible_facts.product_name | default('Unknown') }}"
+
     - name: Update system packages and install common tools
       ansible.builtin.import_role:
         name: common-pkg
       when: role_enabled.common_pkg | default(true)
+
+    - name: Install Node.js and configure npm
+      ansible.builtin.import_role:
+        name: nodejs
+      when: role_enabled.nodejs | default(true)
 
     - name: Configure Timezone and set NTP servers
       ansible.builtin.import_role:
@@ -23,7 +29,12 @@
     - name: Install Chrony NTP client
       ansible.builtin.import_role:
         name: chrony
-      when: role_enabled.chrony | default(false)
+      # Ubuntu 25.10+ ships chrony instead of systemd-timesyncd, so always
+      # manage it there to point it at the local NTP servers.
+      when: >-
+        role_enabled.chrony | default(false)
+        or (ansible_facts['distribution'] == 'Ubuntu'
+            and ansible_facts['distribution_version'] is version('25.10', '>='))
 
     - name: Install Docker
       ansible.builtin.import_role:

@@ -3,23 +3,37 @@
   community.general.timezone:
     name: America/New_York
 
-- name: Make sure timesyncd is stopped
+# Ubuntu 25.10+ ships chrony instead of systemd-timesyncd, so only manage
+# timesyncd on hosts where the unit actually exists.
+- name: Gather service facts
   become: true
-  ansible.builtin.systemd_service:
-    name: systemd-timesyncd.service
-    state: stopped
+  ansible.builtin.service_facts:
 
-- name: Copy over the timesyncd config
-  become: true
-  ansible.builtin.template:
-    src: 'timesyncd.j2'
-    dest: /etc/systemd/timesyncd.conf
-    owner: root
-    group: root
-    mode: '644'
+- name: Configure systemd-timesyncd
+  when: "'systemd-timesyncd.service' in ansible_facts.services"
+  block:
+    - name: Make sure timesyncd is stopped
+      become: true
+      ansible.builtin.systemd_service:
+        name: systemd-timesyncd.service
+        state: stopped
 
-- name: Make sure timesyncd is started
-  become: true
-  ansible.builtin.systemd_service:
-    name: systemd-timesyncd.service
-    state: started
+    - name: Copy over the timesyncd config
+      become: true
+      ansible.builtin.template:
+        src: 'timesyncd.j2'
+        dest: /etc/systemd/timesyncd.conf
+        owner: root
+        group: root
+        mode: '644'
+
+    - name: Make sure timesyncd is started
+      become: true
+      ansible.builtin.systemd_service:
+        name: systemd-timesyncd.service
+        state: started
+
+- name: Report skipped timesyncd configuration
+  ansible.builtin.debug:
+    msg: "systemd-timesyncd not present (likely chrony); skipping timesyncd config (chrony role handles NTP on Ubuntu 25.10+)."
+  when: "'systemd-timesyncd.service' not in ansible_facts.services"

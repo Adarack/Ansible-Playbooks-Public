@@ -1,12 +1,12 @@
 - name: Set architecture-specific binary name
   ansible.builtin.set_fact:
-    node_exporter_arch: "{{ architecture_mapping[ansible_architecture].node_exporter | default(repositories.node_exporter.architecture) }}"
-  when: architecture_mapping is defined and ansible_architecture in architecture_mapping
+    node_exporter_arch: "{{ architecture_mapping[ansible_facts.architecture].node_exporter | default(repositories.node_exporter.architecture) }}"
+  when: architecture_mapping is defined and ansible_facts.architecture in architecture_mapping
 
 - name: Use default architecture if mapping not available
   ansible.builtin.set_fact:
     node_exporter_arch: "{{ repositories.node_exporter.architecture }}"
-  when: architecture_mapping is not defined or ansible_architecture not in architecture_mapping
+  when: architecture_mapping is not defined or ansible_facts.architecture not in architecture_mapping
 
 - name: Build CLI arguments
   ansible.builtin.set_fact:

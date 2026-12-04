@@ -1,23 +1,23 @@
 ---
 - name: Set architecture-specific binary name for Prometheus
   ansible.builtin.set_fact:
-    monitoring_server_prometheus_arch: "{{ architecture_mapping[ansible_architecture].prometheus | default(repositories.prometheus.architecture) }}"
-  when: architecture_mapping is defined and ansible_architecture in architecture_mapping
+    monitoring_server_prometheus_arch: "{{ architecture_mapping[ansible_facts.architecture].prometheus | default(repositories.prometheus.architecture) }}"
+  when: architecture_mapping is defined and ansible_facts.architecture in architecture_mapping
 
 - name: Use default architecture if mapping not available
   ansible.builtin.set_fact:
     monitoring_server_prometheus_arch: "{{ repositories.prometheus.architecture }}"
-  when: architecture_mapping is not defined or ansible_architecture not in architecture_mapping
+  when: architecture_mapping is not defined or ansible_facts.architecture not in architecture_mapping
 
 - name: Set architecture-specific binary name for Grafana
   ansible.builtin.set_fact:
-    monitoring_server_grafana_arch: "{{ architecture_mapping[ansible_architecture].grafana | default(repositories.grafana.architecture) }}"
-  when: architecture_mapping is defined and ansible_architecture in architecture_mapping
+    monitoring_server_grafana_arch: "{{ architecture_mapping[ansible_facts.architecture].grafana | default(repositories.grafana.architecture) }}"
+  when: architecture_mapping is defined and ansible_facts.architecture in architecture_mapping
 
 - name: Use default Grafana architecture if mapping not available
   ansible.builtin.set_fact:
     monitoring_server_grafana_arch: "{{ repositories.grafana.architecture }}"
-  when: architecture_mapping is not defined or ansible_architecture not in architecture_mapping
+  when: architecture_mapping is not defined or ansible_facts.architecture not in architecture_mapping
 
 - name: Install required packages (Debian-based)
   become: true
@@ -27,7 +27,7 @@
       - libfontconfig1
     state: present
     update_cache: true
-  when: ansible_os_family == "Debian"
+  when: ansible_facts.os_family == "Debian"
 
 - name: Creating prometheus user group
   become: true
@@ -150,14 +150,14 @@
     url: '{{ repositories.grafana.base_url }}/grafana_{{ software_versions.grafana }}_{{ monitoring_server_grafana_arch }}.deb'
     dest: '/tmp/grafana_{{ software_versions.grafana }}_{{ monitoring_server_grafana_arch }}.deb'
     mode: "0644"
-  when: ansible_os_family == "Debian"
+  when: ansible_facts.os_family == "Debian"
 
 - name: Install Grafana (Debian-based)
   become: true
   ansible.builtin.apt:
     deb: '/tmp/grafana_{{ software_versions.grafana }}_{{ monitoring_server_grafana_arch }}.deb'
     state: present
-  when: ansible_os_family == "Debian"
+  when: ansible_facts.os_family == "Debian"
 
 - name: Start Grafana service
   become: true

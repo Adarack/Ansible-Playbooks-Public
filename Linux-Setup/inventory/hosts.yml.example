@@ -29,6 +29,10 @@ all:
         ubuntu_vm:
           hosts:
             # 192.168.1.101:  # EXAMPLE-UBUNTU-VM-01
+            # 192.168.1.102:  # EXAMPLE-UBUNTU-26.04-VM
+            #   # Ubuntu 25.10+ defaults to sudo-rs, which breaks Ansible become
+            #   # ("Timeout waiting for privilege escalation prompt"). Use classic sudo:
+            #   ansible_become_exe: sudo.ws
 
         debian_baremetal:
           hosts:

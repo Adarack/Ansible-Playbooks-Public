@@ -4,7 +4,7 @@
   ansible.builtin.apt:
     update_cache: true
     upgrade: 'full'
-  when: ansible_os_family == "Debian"
+  when: ansible_facts.os_family == "Debian"
 
 - name: Install common packages (Debian/Ubuntu)
   become: true
@@ -23,7 +23,7 @@
       - unzip
       - wget
     state: present
-  when: ansible_os_family == "Debian"
+  when: ansible_facts.os_family == "Debian"
 
 - name: Clean autoremove and purge old packages (Debian/Ubuntu)
   become: true
@@ -31,7 +31,7 @@
     clean: true
     autoremove: true
     purge: true
-  when: ansible_os_family == "Debian"
+  when: ansible_facts.os_family == "Debian"
 
 # Red Hat family package management
 - name: Update packages (RHEL/CentOS/Fedora)
@@ -40,7 +40,7 @@
     name: "*"
     state: latest  # noqa: package-latest - Required for system updates
     update_only: true
-  when: ansible_os_family == "RedHat"
+  when: ansible_facts.os_family == "RedHat"
 
 - name: Install common packages (RHEL/CentOS/Fedora)
   become: true
@@ -56,7 +56,7 @@
       - python3-pip
       - python3-setuptools
     state: present
-  when: ansible_os_family == "RedHat"
+  when: ansible_facts.os_family == "RedHat"
 
 - name: Install EPEL repository (RHEL/CentOS)
   become: true
@@ -64,8 +64,8 @@
     name: epel-release
     state: present
   when:
-    - ansible_os_family == "RedHat"
-    - ansible_distribution in ["CentOS", "Rocky", "AlmaLinux"]
+    - ansible_facts.os_family == "RedHat"
+    - ansible_facts.distribution in ["CentOS", "Rocky", "AlmaLinux"]
 
 # Arch family package management
 - name: Update package database (Arch)
@@ -73,7 +73,7 @@
   community.general.pacman:
     update_cache: true
     upgrade: true
-  when: ansible_os_family == "Archlinux"
+  when: ansible_facts.os_family == "Archlinux"
 
 - name: Install common packages (Arch)
   become: true
@@ -89,4 +89,4 @@
       - python-pip
       - python-setuptools
     state: present
-  when: ansible_os_family == "Archlinux"
+  when: ansible_facts.os_family == "Archlinux"
