@@ -1,0 +1,214 @@
+---
+# Oh My Zsh Role - Default Variables
+# All variables prefixed with oh_my_zsh_
+
+# ==============================================================================
+# INSTALLATION SETTINGS
+# ==============================================================================
+
+# User to install Oh My Zsh for
+oh_my_zsh_user: "{{ ansible_user }}"
+
+# Oh My Zsh installation directory
+oh_my_zsh_install_dir: "~/.oh-my-zsh"
+
+# Whether to set zsh as the default shell
+oh_my_zsh_set_default_shell: true
+
+# ==============================================================================
+# THEME CONFIGURATION
+# ==============================================================================
+
+# Theme to load (see https://github.com/ohmyzsh/ohmyzsh/wiki/Themes)
+# Set to "random" to load a random theme each time
+oh_my_zsh_theme: "robbyrussell"
+
+# Random theme candidates (only used if theme is "random")
+oh_my_zsh_random_theme_candidates: []
+# Example:
+# oh_my_zsh_random_theme_candidates:
+#   - "robbyrussell"
+#   - "agnoster"
+
+# ==============================================================================
+# PLUGINS
+# ==============================================================================
+
+# Plugins to enable (see https://github.com/ohmyzsh/ohmyzsh/wiki/Plugins)
+oh_my_zsh_plugins:
+  - git
+  - docker
+  - ansible
+  - sudo
+  - command-not-found
+
+# ==============================================================================
+# UPDATE SETTINGS
+# ==============================================================================
+
+# Auto-update mode: auto, reminder, or disabled
+oh_my_zsh_auto_update_mode: "auto"
+
+# Update interval in days
+oh_my_zsh_update_frequency: 13
+
+# ==============================================================================
+# COMPLETION SETTINGS
+# ==============================================================================
+
+# Use case-sensitive completion
+oh_my_zsh_case_sensitive: false
+
+# Use hyphen-insensitive completion (case-sensitive must be off)
+# _ and - will be interchangeable
+oh_my_zsh_hyphen_insensitive: false
+
+# Display red dots whilst waiting for completion
+oh_my_zsh_completion_waiting_dots: false
+
+# ==============================================================================
+# CORRECTION AND BEHAVIOR
+# ==============================================================================
+
+# Enable command auto-correction
+oh_my_zsh_enable_correction: false
+
+# Disable magic functions (fixes URL pasting issues)
+oh_my_zsh_disable_magic_functions: false
+
+# ==============================================================================
+# DISPLAY SETTINGS
+# ==============================================================================
+
+# Disable colors in ls
+oh_my_zsh_disable_ls_colors: false
+
+# Disable auto-setting terminal title
+oh_my_zsh_disable_auto_title: false
+
+# ==============================================================================
+# HISTORY SETTINGS
+# ==============================================================================
+
+# History timestamp format: "mm/dd/yyyy", "dd.mm.yyyy", "yyyy-mm-dd", or custom strftime format
+oh_my_zsh_hist_stamps: ""
+
+# ==============================================================================
+# GIT SETTINGS
+# ==============================================================================
+
+# Disable marking untracked files under VCS as dirty (faster for large repos)
+oh_my_zsh_disable_untracked_files_dirty: false
+
+# ==============================================================================
+# STARSHIP PROMPT
+# ==============================================================================
+
+# Install Starship prompt (https://starship.rs)
+oh_my_zsh_install_starship: false
+
+# Starship installation method: "script" or "package"
+oh_my_zsh_starship_install_method: "script"
+
+# Deploy Starship configuration file
+oh_my_zsh_starship_deploy_config: true
+
+# Starship Prompt Configuration
+oh_my_zsh_starship_add_newline: true
+oh_my_zsh_starship_command_timeout: 1000
+oh_my_zsh_starship_format: "$os$username$hostname$kubernetes$directory$git_branch$git_status"
+
+# Character symbols
+oh_my_zsh_starship_success_symbol: ""
+oh_my_zsh_starship_error_symbol: ""
+
+# OS display
+oh_my_zsh_starship_os_disabled: false
+
+# Username display
+oh_my_zsh_starship_username_style_user: "white bold"
+oh_my_zsh_starship_username_style_root: "black bold"
+oh_my_zsh_starship_username_disabled: false
+oh_my_zsh_starship_username_show_always: true
+
+# Hostname display
+oh_my_zsh_starship_hostname_ssh_only: false
+oh_my_zsh_starship_hostname_disabled: false
+
+# Directory display
+oh_my_zsh_starship_directory_truncation_length: 1
+oh_my_zsh_starship_directory_truncation_symbol: "…/"
+oh_my_zsh_starship_directory_home_symbol: "󰋜 ~"
+oh_my_zsh_starship_directory_read_only_style: "197"
+oh_my_zsh_starship_directory_read_only: "  "
+
+# Git branch display
+oh_my_zsh_starship_git_branch_symbol: " "
+oh_my_zsh_starship_git_branch_truncation_symbol: "…/"
+oh_my_zsh_starship_git_branch_style: "bold green"
+
+# Git status display
+oh_my_zsh_starship_git_status_style: "bold green"
+oh_my_zsh_starship_git_status_conflicted: "🏳"
+oh_my_zsh_starship_git_status_up_to_date: ""
+oh_my_zsh_starship_git_status_untracked: " "
+oh_my_zsh_starship_git_status_ahead: "⇡${count}"
+oh_my_zsh_starship_git_status_diverged: "⇕⇡${ahead_count}⇣${behind_count}"
+oh_my_zsh_starship_git_status_behind: "⇣${count}"
+oh_my_zsh_starship_git_status_stashed: " "
+oh_my_zsh_starship_git_status_modified: " "
+oh_my_zsh_starship_git_status_staged: "[++\\($count\\)](green)"
+oh_my_zsh_starship_git_status_renamed: "襁 "
+oh_my_zsh_starship_git_status_deleted: " "
+
+# Kubernetes display
+oh_my_zsh_starship_kubernetes_disabled: false
+
+# Disable specific modules
+oh_my_zsh_starship_vagrant_disabled: true
+oh_my_zsh_starship_docker_context_disabled: true
+oh_my_zsh_starship_helm_disabled: true
+oh_my_zsh_starship_python_disabled: true
+oh_my_zsh_starship_nodejs_disabled: true
+oh_my_zsh_starship_ruby_disabled: true
+oh_my_zsh_starship_terraform_disabled: true
+
+# ==============================================================================
+# NERD FONTS
+# ==============================================================================
+
+# Install Nerd Fonts for better icon support
+oh_my_zsh_install_nerd_fonts: false
+
+# Nerd Font to install (default: FiraCode)
+oh_my_zsh_nerd_font_name: "FiraCode"
+
+# Nerd Fonts version
+oh_my_zsh_nerd_fonts_version: "v3.4.0"
+
+# Font installation directory
+oh_my_zsh_fonts_dir: "~/.local/share/fonts"
+
+# ==============================================================================
+# CUSTOM CONFIGURATION
+# ==============================================================================
+
+# Custom folder for Oh My Zsh customizations
+oh_my_zsh_custom_dir: ""
+
+# Custom exports, aliases, and functions (added to end of .zshrc)
+oh_my_zsh_custom_before: []
+# Example - added before sourcing oh-my-zsh:
+# oh_my_zsh_custom_before:
+#   - "export PATH=$HOME/bin:$PATH"
+
+oh_my_zsh_custom_after: []
+# Example - added after sourcing oh-my-zsh:
+# oh_my_zsh_custom_after:
+#   - "# Load NVM"
+#   - 'export NVM_DIR="$HOME/.nvm"'
+#   - '[ -s "$NVM_DIR/nvm.sh" ] && \. "$NVM_DIR/nvm.sh"'
+#   - ""
+#   - "# Custom aliases"
+#   - "alias ll='ls -lah'"
+#   - "alias k='kubectl'"

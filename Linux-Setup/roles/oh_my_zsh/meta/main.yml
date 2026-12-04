@@ -1,0 +1,38 @@
+---
+galaxy_info:
+  author: Ansible Automation
+  description: Install and configure Oh My Zsh shell framework
+  license: MIT
+  min_ansible_version: "2.9"
+
+  platforms:
+    - name: Ubuntu
+      versions:
+        - focal
+        - jammy
+        - noble
+    - name: Debian
+      versions:
+        - bullseye
+        - bookworm
+    - name: EL
+      versions:
+        - "8"
+        - "9"
+    - name: Fedora
+      versions:
+        - "38"
+        - "39"
+        - "40"
+    - name: ArchLinux
+      versions:
+        - all
+
+  galaxy_tags:
+    - shell
+    - zsh
+    - ohmyzsh
+    - development
+    - terminal
+
+dependencies: []

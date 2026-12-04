@@ -84,6 +84,9 @@ roles/*/
 !roles/monitoring_server/
 !roles/nodejs/
 !roles/chrony/
+!roles/oh_my_zsh/
+# Local Galaxy install metadata (machine-specific)
+roles/*/meta/.galaxy_install_info
 
 # Exception: Keep example files
 !*.example

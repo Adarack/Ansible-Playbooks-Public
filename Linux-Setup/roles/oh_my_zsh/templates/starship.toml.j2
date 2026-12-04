@@ -1,0 +1,138 @@
+# {{ ansible_managed }}
+# Starship Prompt Configuration
+
+add_newline = {{ oh_my_zsh_starship_add_newline | lower }}
+command_timeout = {{ oh_my_zsh_starship_command_timeout }}
+format = """{{ oh_my_zsh_starship_format }}"""
+
+# Drop ugly default prompt characters
+[character]
+success_symbol = '{{ oh_my_zsh_starship_success_symbol }}'
+error_symbol = '{{ oh_my_zsh_starship_error_symbol }}'
+
+# ---
+
+[os]
+format = '[$symbol](bold white) '
+disabled = {{ oh_my_zsh_starship_os_disabled | lower }}
+
+[os.symbols]
+Alpaquita = " "
+Alpine = " "
+AlmaLinux = " "
+Amazon = " "
+Android = " "
+Arch = " "
+Artix = " "
+CentOS = " "
+Debian = " "
+DragonFly = " "
+Emscripten = " "
+EndeavourOS = " "
+Fedora = " "
+FreeBSD = " "
+Garuda = "󰛓 "
+Gentoo = " "
+HardenedBSD = "󰞌 "
+Illumos = "󰈸 "
+Kali = " "
+Linux = " "
+Mabox = " "
+Macos = " "
+Manjaro = " "
+Mariner = " "
+MidnightBSD = " "
+Mint = " "
+NetBSD = " "
+NixOS = " "
+OpenBSD = "󰈺 "
+openSUSE = " "
+OracleLinux = "󰌷 "
+Pop = " "
+Raspbian = " "
+Redhat = " "
+RedHatEnterprise = " "
+RockyLinux = " "
+Redox = "󰀘 "
+Solus = "󰠳 "
+SUSE = " "
+Ubuntu = " "
+Unknown = " "
+Void = " "
+Windows = "󰍲 "
+
+# ---
+
+# Shows the username
+[username]
+style_user = '{{ oh_my_zsh_starship_username_style_user }}'
+style_root = '{{ oh_my_zsh_starship_username_style_root }}'
+format = '[$user]($style) '
+disabled = {{ oh_my_zsh_starship_username_disabled | lower }}
+show_always = {{ oh_my_zsh_starship_username_show_always | lower }}
+
+# Shows the hostname
+[hostname]
+ssh_only = {{ oh_my_zsh_starship_hostname_ssh_only | lower }}
+format = 'on [$hostname](bold yellow) '
+disabled = {{ oh_my_zsh_starship_hostname_disabled | lower }}
+
+# Shows current directory
+[directory]
+truncation_length = {{ oh_my_zsh_starship_directory_truncation_length }}
+truncation_symbol = '{{ oh_my_zsh_starship_directory_truncation_symbol }}'
+home_symbol = '{{ oh_my_zsh_starship_directory_home_symbol }}'
+read_only_style = '{{ oh_my_zsh_starship_directory_read_only_style }}'
+read_only = '{{ oh_my_zsh_starship_directory_read_only }}'
+format = 'at [$path]($style)[$read_only]($read_only_style) '
+
+# Shows current git branch
+[git_branch]
+symbol = '{{ oh_my_zsh_starship_git_branch_symbol }}'
+format = 'via [$symbol$branch]($style)'
+truncation_symbol = '{{ oh_my_zsh_starship_git_branch_truncation_symbol }}'
+style = '{{ oh_my_zsh_starship_git_branch_style }}'
+
+# Shows current git status
+[git_status]
+format = '[$all_status$ahead_behind]($style) '
+style = '{{ oh_my_zsh_starship_git_status_style }}'
+conflicted = '{{ oh_my_zsh_starship_git_status_conflicted }}'
+up_to_date = '{{ oh_my_zsh_starship_git_status_up_to_date }}'
+untracked = '{{ oh_my_zsh_starship_git_status_untracked }}'
+ahead = '{{ oh_my_zsh_starship_git_status_ahead }}'
+diverged = '{{ oh_my_zsh_starship_git_status_diverged }}'
+behind = '{{ oh_my_zsh_starship_git_status_behind }}'
+stashed = '{{ oh_my_zsh_starship_git_status_stashed }}'
+modified = '{{ oh_my_zsh_starship_git_status_modified }}'
+staged = '{{ oh_my_zsh_starship_git_status_staged }}'
+renamed = '{{ oh_my_zsh_starship_git_status_renamed }}'
+deleted = '{{ oh_my_zsh_starship_git_status_deleted }}'
+
+# Shows kubernetes context and namespace
+[kubernetes]
+format = 'via [󱃾 $context\($namespace\)](bold purple) '
+disabled = {{ oh_my_zsh_starship_kubernetes_disabled | lower }}
+
+# ---
+
+[vagrant]
+disabled = {{ oh_my_zsh_starship_vagrant_disabled | lower }}
+
+[docker_context]
+disabled = {{ oh_my_zsh_starship_docker_context_disabled | lower }}
+
+[helm]
+disabled = {{ oh_my_zsh_starship_helm_disabled | lower }}
+
+[python]
+disabled = {{ oh_my_zsh_starship_python_disabled | lower }}
+
+[nodejs]
+disabled = {{ oh_my_zsh_starship_nodejs_disabled | lower }}
+
+[ruby]
+disabled = {{ oh_my_zsh_starship_ruby_disabled | lower }}
+
+[terraform]
+disabled = {{ oh_my_zsh_starship_terraform_disabled | lower }}

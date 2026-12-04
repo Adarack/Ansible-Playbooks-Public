@@ -1,0 +1,207 @@
+---
+# Oh My Zsh Role - Main Tasks
+# Installs and configures Oh My Zsh for specified user
+
+- name: Install zsh and git (Debian/Ubuntu)
+  ansible.builtin.apt:
+    name:
+      - zsh
+      - git
+    state: present
+    update_cache: true
+    cache_valid_time: 3600
+  when: ansible_facts.os_family == "Debian"
+
+- name: Install zsh and git (Red Hat/CentOS/Fedora)
+  ansible.builtin.package:
+    name:
+      - zsh
+      - git
+    state: present
+  when: ansible_facts.os_family == "RedHat"
+
+- name: Install zsh and git (Arch Linux)
+  community.general.pacman:
+    name:
+      - zsh
+      - git
+    state: present
+  when: ansible_facts.os_family == "Arch"
+
+- name: Install Nerd Fonts
+  when: oh_my_zsh_install_nerd_fonts | default(false)
+  block:
+    - name: Create fonts directory
+      ansible.builtin.file:
+        path: "{{ oh_my_zsh_fonts_dir }}"
+        state: directory
+        mode: '0755'
+      become: true
+      become_user: "{{ oh_my_zsh_user }}"
+
+    - name: Download Nerd Font
+      ansible.builtin.get_url:
+        url: "https://github.com/ryanoasis/nerd-fonts/releases/download/{{ oh_my_zsh_nerd_fonts_version }}/{{ oh_my_zsh_nerd_font_name }}.zip"
+        dest: "/tmp/{{ oh_my_zsh_nerd_font_name }}.zip"
+        mode: '0644'
+
+    - name: Install unzip and fontconfig (Debian/Ubuntu)
+      ansible.builtin.apt:
+        name:
+          - unzip
+          - fontconfig
+        state: present
+      when: ansible_facts.os_family == "Debian"
+
+    - name: Install unzip and fontconfig (Red Hat/CentOS/Fedora)
+      ansible.builtin.package:
+        name:
+          - unzip
+          - fontconfig
+        state: present
+      when: ansible_facts.os_family == "RedHat"
+
+    - name: Install unzip and fontconfig (Arch Linux)
+      community.general.pacman:
+        name:
+          - unzip
+          - fontconfig
+        state: present
+      when: ansible_facts.os_family == "Arch"
+
+    - name: Extract Nerd Font
+      ansible.builtin.unarchive:
+        src: "/tmp/{{ oh_my_zsh_nerd_font_name }}.zip"
+        dest: "{{ oh_my_zsh_fonts_dir }}"
+        remote_src: true
+      become: true
+      become_user: "{{ oh_my_zsh_user }}"
+
+    - name: Remove Nerd Font zip file
+      ansible.builtin.file:
+        path: "/tmp/{{ oh_my_zsh_nerd_font_name }}.zip"
+        state: absent
+
+    - name: Update font cache
+      ansible.builtin.command: fc-cache -fv
+      become: true
+      become_user: "{{ oh_my_zsh_user }}"
+      changed_when: true
+
+- name: Install Starship prompt
+  when: oh_my_zsh_install_starship | default(false)
+  block:
+    - name: Install Starship via script
+      when: oh_my_zsh_starship_install_method == "script"
+      block:
+        - name: Download Starship installation script
+          ansible.builtin.get_url:
+            url: https://starship.rs/install.sh
+            dest: /tmp/starship-install.sh
+            mode: '0755'
+
+        - name: Install Starship
+          ansible.builtin.command: /tmp/starship-install.sh --yes
+          args:
+            creates: /usr/local/bin/starship
+          changed_when: true
+
+        - name: Remove Starship installation script
+          ansible.builtin.file:
+            path: /tmp/starship-install.sh
+            state: absent
+
+    - name: Install Starship via package manager (Debian)
+      ansible.builtin.apt:
+        name: starship
+        state: present
+      when:
+        - oh_my_zsh_starship_install_method == "package"
+        - ansible_facts.os_family == "Debian"
+        - ansible_facts.distribution_major_version | int >= 13
+
+    - name: Install Starship via package manager (Arch)
+      community.general.pacman:
+        name: starship
+        state: present
+      when:
+        - oh_my_zsh_starship_install_method == "package"
+        - ansible_facts.os_family == "Arch"
+
+    - name: Create Starship config directory
+      ansible.builtin.file:
+        path: "~{{ oh_my_zsh_user }}/.config"
+        state: directory
+        owner: "{{ oh_my_zsh_user }}"
+        mode: '0755'
+      become: true
+      when: oh_my_zsh_starship_deploy_config | default(true)
+
+    - name: Deploy Starship configuration
+      ansible.builtin.template:
+        src: starship.toml.j2
+        dest: "~{{ oh_my_zsh_user }}/.config/starship.toml"
+        owner: "{{ oh_my_zsh_user }}"
+        mode: '0644'
+        backup: true
+      become: true
+      when: oh_my_zsh_starship_deploy_config | default(true)
+
+# Env vars and quoted strings in .zshrc don't expand "~", so resolve it to the
+# user's real home; otherwise the installer creates a literal "~" directory.
+- name: Look up home directory for Oh My Zsh user
+  ansible.builtin.getent:
+    database: passwd
+    key: "{{ oh_my_zsh_user }}"
+
+- name: Resolve absolute Oh My Zsh install path
+  ansible.builtin.set_fact:
+    oh_my_zsh_install_path: >-
+      {{ oh_my_zsh_install_dir
+         | regex_replace('^~(?=/|$)', ansible_facts.getent_passwd[oh_my_zsh_user][4]) }}
+
+- name: Check if Oh My Zsh is already installed
+  ansible.builtin.stat:
+    path: "{{ oh_my_zsh_install_path }}"
+  become: true
+  become_user: "{{ oh_my_zsh_user }}"
+  register: oh_my_zsh_installed
+
+- name: Download Oh My Zsh installation script
+  ansible.builtin.get_url:
+    url: https://raw.githubusercontent.com/ohmyzsh/ohmyzsh/master/tools/install.sh
+    dest: /tmp/oh-my-zsh-install.sh
+    mode: '0755'
+  when: not oh_my_zsh_installed.stat.exists
+  become: true
+  become_user: "{{ oh_my_zsh_user }}"
+
+- name: Install Oh My Zsh
+  ansible.builtin.command: /tmp/oh-my-zsh-install.sh --unattended
+  args:
+    creates: "{{ oh_my_zsh_install_path }}"
+  environment:
+    ZSH: "{{ oh_my_zsh_install_path }}"
+  become: true
+  become_user: "{{ oh_my_zsh_user }}"
+  when: not oh_my_zsh_installed.stat.exists
+
+- name: Remove Oh My Zsh installation script
+  ansible.builtin.file:
+    path: /tmp/oh-my-zsh-install.sh
+    state: absent
+
+- name: Configure Oh My Zsh (.zshrc)
+  ansible.builtin.template:
+    src: zshrc.j2
+    dest: "~{{ oh_my_zsh_user }}/.zshrc"
+    owner: "{{ oh_my_zsh_user }}"
+    mode: '0644'
+    backup: true
+  become: true
+
+- name: Set zsh as default shell for user
+  ansible.builtin.user:
+    name: "{{ oh_my_zsh_user }}"
+    shell: /bin/zsh
+  when: oh_my_zsh_set_default_shell | default(true)
